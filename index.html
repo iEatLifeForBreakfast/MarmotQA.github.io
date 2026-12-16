@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarmotQA</title>
+  <meta name="description" content="MarmotQA">
+  <meta name="theme-color" content="#0b0c10">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://marmotqa.com/">
+  <meta property="og:title" content="MarmotQA">
+  <meta property="og:description" content="MarmotQA">
+  <meta property="og:image" content="https://marmotqa.com/marmots/marmot%20discord%20preview.png?v=1">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MarmotQA">
+  <meta name="twitter:description" content="MarmotQA">
+  <meta name="twitter:image" content="https://marmotqa.com/marmots/marmot%20discord%20preview.png?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=1">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=1">
+  <link rel="icon" href="favicon.ico?v=1" type="image/x-icon">
+  <link rel="shortcut icon" href="favicon.ico?v=1" type="image/x-icon">
+  <link rel="manifest" href="site.webmanifest">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0b0c10;
+      background-image: url("marmots/marmot%20background.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .slideshow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .slide-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .slide-layer.visible {
+      opacity: 1;
+    }
+    .slide-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: none;
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 35%);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      z-index: 10;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 32px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background-color: rgba(20, 22, 28, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .btn-discord {
+      background-color: #5865F2;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-discord:hover {
+      background-color: #4752C4;
+    }
+  </style>
+</head>
+<body>
+  <div class="slideshow">
+    <div id="layer-a" class="slide-layer">
+      <img class="slide-media" alt="Marmot">
+      <video class="slide-media" playsinline preload="auto"></video>
+    </div>
+    <div id="layer-b" class="slide-layer">
+      <img class="slide-media" alt="Marmot">
+      <video class="slide-media" playsinline preload="auto"></video>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <div class="vignette"></div>
+
+  <div class="bottom-bar">
+    <a class="btn btn-discord" href="https://discord.gg/agw9eBDuw9" target="_blank" rel="noopener noreferrer">Discord</a>
+  </div>
+
+  <script>
+    const MEDIA_FOLDER = "marmots/";
+    const FIRST_FILE = "a fool tries to provoke marmot.mp4";
+    const BG_MUSIC_FILE = "671 - Happyness - Carlos Zarattini.mp3";
+
+    const OTHER_FILES = [
+      "lt34BB8QqK4s1tcAzu7J.mp4",
+      "GOEP2FyTyLQFh5BLkl.mp4",
+      "cgf4u35M1iSj.mp4",
+      "Wg9jbyqkJExi.mp4",
+      "Lg8wuiPhaEyAbSs.mp4",
+      "Zuxn4yKN6fOG.mp4",
+      "marmot-cute.mp4",
+      "marmot-stupid-marmot.mp4",
+      "WrP26W8OM81JQT8BdK.mp4",
+      "marmot reaching for sun.jpg"
+    ];
+
+    const ALL_FILES = [FIRST_FILE, ...OTHER_FILES];
+    const IMAGE_DURATION = 5000;
+    const FADE_MS = 800;
+
+    const bgMusic = document.getElementById("bg-music");
+    bgMusic.src = MEDIA_FOLDER + encodeURIComponent(BG_MUSIC_FILE);
+
+    const layers = [
+      {
+        el: document.getElementById("layer-a"),
+        img: document.querySelector("#layer-a img"),
+        video: document.querySelector("#layer-a video")
+      },
+      {
+        el: document.getElementById("layer-b"),
+        img: document.querySelector("#layer-b img"),
+        video: document.querySelector("#layer-b video")
+      }
+    ];
+
+    let activeLayer = 1;
+    let lastShown = null;
+    let slideTimer = null;
+    let transitionToken = 0;
+    let isFirstSlide = true;
+    let firstVideoFinished = false;
+    let musicStarted = false;
+
+    function isVideoFile(filename) {
+      return /\.(mp4|webm|mov)$/i.test(filename);
+    }
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let queue = [FIRST_FILE, ...shuffle(OTHER_FILES)];
+
+    function getNextFile() {
+      if (ALL_FILES.length === 0) return null;
+
+      if (queue.length === 0) {
+        queue = shuffle(ALL_FILES);
+        if (queue.length > 1 && queue[0] === lastShown) {
+          const swapIndex = 1 + Math.floor(Math.random() * (queue.length - 1));
+          [queue[0], queue[swapIndex]] = [queue[swapIndex], queue[0]];
+        }
+      }
+
+      const next = queue.shift();
+      lastShown = next;
+      return next;
+    }
+
+    function startBackgroundMusic() {
+      if (musicStarted) return;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            musicStarted = true;
+          })
+          .catch(() => {});
+      } else {
+        musicStarted = true;
+      }
+    }
+
+    function unlockAudio() {
+      const currentVid = layers[activeLayer].video;
+      if (currentVid && currentVid.style.display !== "none") {
+        currentVid.muted = false;
+        if (currentVid.paused) {
+          currentVid.play().catch(() => {});
+        }
+      }
+      if (firstVideoFinished && !musicStarted) {
+        startBackgroundMusic();
+      }
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    }
+
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
+
+    function showNextSlide() {
+      clearTimeout(slideTimer);
+      const token = ++transitionToken;
+
+      const nextFile = getNextFile();
+      if (!nextFile) return;
+
+      const currentIsFirst = isFirstSlide;
+      isFirstSlide = false;
+
+      const nextSrc = MEDIA_FOLDER + encodeURIComponent(nextFile);
+      const prevLayerIndex = activeLayer;
+      const nextLayerIndex = 1 - activeLayer;
+      const prevLayer = layers[prevLayerIndex];
+      const nextLayer = layers[nextLayerIndex];
+
+      prevLayer.video.onended = null;
+      prevLayer.video.onerror = null;
+
+      let activated = false;
+      function activate(waitForVideoEnd) {
+        if (activated || token !== transitionToken) return;
+        activated = true;
+
+        nextLayer.el.classList.add("visible");
+        prevLayer.el.classList.remove("visible");
+        activeLayer = nextLayerIndex;
+
+        setTimeout(() => {
+          if (activeLayer !== prevLayerIndex) {
+            prevLayer.video.pause();
+          }
+        }, FADE_MS);
+
+        if (ALL_FILES.length > 1) {
+          if (waitForVideoEnd) {
+            nextLayer.video.onended = () => {
+              if (token !== transitionToken) return;
+              if (currentIsFirst) {
+                firstVideoFinished = true;
+                startBackgroundMusic();
+              }
+              showNextSlide();
+            };
+          } else {
+            slideTimer = setTimeout(showNextSlide, IMAGE_DURATION);
+          }
+        }
+      }
+
+      function skipOnError() {
+        if (token === transitionToken && ALL_FILES.length > 1) {
+          if (currentIsFirst) {
+            firstVideoFinished = true;
+            startBackgroundMusic();
+          }
+          slideTimer = setTimeout(showNextSlide, 500);
+        }
+      }
+
+      if (isVideoFile(nextFile)) {
+        nextLayer.img.style.display = "none";
+        nextLayer.video.style.display = "block";
+
+        const vid = nextLayer.video;
+        vid.onended = null;
+        vid.onerror = skipOnError;
+        vid.muted = false;
+        vid.loop = ALL_FILES.length === 1;
+        vid.src = nextSrc;
+
+        const playPromise = vid.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => activate(true))
+            .catch(() => {
+              vid.muted = true;
+              vid.play()
+                .then(() => activate(true))
+                .catch(skipOnError);
+            });
+        } else {
+          activate(true);
+        }
+      } else {
+        nextLayer.video.style.display = "none";
+        nextLayer.video.pause();
+        nextLayer.video.onended = null;
+        nextLayer.video.onerror = null;
+        nextLayer.img.style.display = "block";
+
+        const img = nextLayer.img;
+        img.onload = () => activate(false);
+        img.onerror = skipOnError;
+
+        if (img.getAttribute("src") === nextSrc && img.complete && img.naturalWidth > 0) {
+          activate(false);
+        } else {
+          img.src = nextSrc;
+          if (img.complete && img.naturalWidth > 0) {
+            activate(false);
+          }
+        }
+      }
+    }
+
+    ALL_FILES.forEach((file) => {
+      if (!isVideoFile(file)) {
+        const img = new Image();
+        img.src = MEDIA_FOLDER + encodeURIComponent(file);
+      }
+    });
+
+    showNextSlide();
+  </script>
+</body>
+</html>
